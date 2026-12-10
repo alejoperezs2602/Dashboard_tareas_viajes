@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { timeToMs, matchDate } from '../utils/dateUtils.js';
 import { PUNCTUALITY_TOLERANCE_MIN } from '../constants/index.js';
 import SearchableSelect from './ui/SearchableSelect.jsx';
@@ -42,9 +42,15 @@ function applyChartTheme() {
 applyChartTheme();
 
 export default function IndividualDashboard({ allTrips, filters, setFilters, telemetryData = [] }) {
+  const [isLight, setIsLight] = useState(() => document.body.classList.contains('light-mode'));
+
   useEffect(() => {
-    applyChartTheme();
-    const observer = new MutationObserver(applyChartTheme);
+    const syncTheme = () => {
+      applyChartTheme();
+      setIsLight(document.body.classList.contains('light-mode'));
+    };
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
     observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
   }, []);
@@ -151,8 +157,12 @@ export default function IndividualDashboard({ allTrips, filters, setFilters, tel
         datasets: [{
           label: 'Diferencia (min)',
           data: dataDif,
-          backgroundColor: dataDif.map(d => d < -PUNCTUALITY_TOLERANCE_MIN ? 'rgba(16, 185, 129, 0.8)' : (d > PUNCTUALITY_TOLERANCE_MIN ? 'rgba(239, 68, 68, 0.8)' : 'rgba(203, 213, 225, 0.5)')),
-          borderColor: dataDif.map(d => d < -PUNCTUALITY_TOLERANCE_MIN ? '#059669' : (d > PUNCTUALITY_TOLERANCE_MIN ? '#dc2626' : '#94a3b8')),
+          backgroundColor: dataDif.map(d => d < -PUNCTUALITY_TOLERANCE_MIN
+            ? (isLight ? '#059669' : 'rgba(16, 185, 129, 0.8)')
+            : (d > PUNCTUALITY_TOLERANCE_MIN
+              ? (isLight ? '#e11d48' : 'rgba(239, 68, 68, 0.8)')
+              : (isLight ? '#334155' : 'rgba(203, 213, 225, 0.5)'))),
+          borderColor: dataDif.map(d => d < -PUNCTUALITY_TOLERANCE_MIN ? '#059669' : (d > PUNCTUALITY_TOLERANCE_MIN ? '#dc2626' : (isLight ? '#0f172a' : '#94a3b8'))),
           borderWidth: 1,
           borderRadius: 4,
         }]
@@ -162,11 +172,11 @@ export default function IndividualDashboard({ allTrips, filters, setFilters, tel
         datasets: [{
           label: 'Distancia Acumulada (km)',
           data: dataDist,
-          borderColor: '#3b82f6',
-          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          borderColor: isLight ? '#1d4ed8' : '#3b82f6',
+          backgroundColor: isLight ? 'rgba(29, 78, 216, 0.14)' : 'rgba(59, 130, 246, 0.1)',
           borderWidth: 3,
-          pointBackgroundColor: '#ffffff',
-          pointBorderColor: '#3b82f6',
+          pointBackgroundColor: isLight ? '#f2f5f9' : '#ffffff',
+          pointBorderColor: isLight ? '#1d4ed8' : '#3b82f6',
           pointBorderWidth: 2,
           pointRadius: 4,
           pointHoverRadius: 6,
@@ -175,14 +185,14 @@ export default function IndividualDashboard({ allTrips, filters, setFilters, tel
         }]
       }
     };
-  }, [trip]);
+  }, [trip, isLight]);
 
   const chartOptions = {
     responsive: true,
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+        backgroundColor: 'rgba(15, 23, 42, 0.94)',
         titleFont: { family: "'Outfit', sans-serif", size: 13 },
         bodyFont: { family: "'Outfit', sans-serif", size: 12 },
         padding: 12,
@@ -191,7 +201,11 @@ export default function IndividualDashboard({ allTrips, filters, setFilters, tel
     },
     scales: {
       x: { display: false },
-      y: { border: { dash: [4, 4] }, grid: { color: '#f1f5f9' }, ticks: { font: { family: "'Outfit', sans-serif" } } }
+      y: {
+        border: { dash: [4, 4] },
+        grid: { color: isLight ? '#d5dce6' : 'rgba(255,255,255,0.08)' },
+        ticks: { color: isLight ? '#475569' : '#cbd5e1', font: { family: "'Outfit', sans-serif" } }
+      }
     }
   };
 

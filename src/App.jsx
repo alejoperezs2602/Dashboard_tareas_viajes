@@ -716,7 +716,7 @@ function App() {
         <div className="max-w-7xl mx-auto p-4 md:p-10 space-y-8 relative z-10">
           {/* 3D Premium Header Card (Reorganized & Clean) */}
           <Tilt tiltMaxAngleX={2} tiltMaxAngleY={2} scale={1.005} transitionSpeed={2000} gyroscope={true} className="relative z-40">
-            <div className="glass-panel p-7 md:p-9 rounded-[2.5rem] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative">
+            <div className="glass-panel exec-header p-7 md:p-9 rounded-[2.5rem] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative">
               {/* Brand + User Info */}
               <div className="flex flex-col gap-3 relative z-10">
                 <div className="flex items-center gap-3.5">
@@ -764,7 +764,6 @@ function App() {
 
               {/* Clean Unified Action Toolbar */}
               <div className="relative z-20 w-full lg:w-auto flex flex-wrap items-center gap-2.5">
-                {/* 1. Unified Upload Popover Button (Tareas + Planillas + GPS) */}
                 {canUpload && (
                   <div className="relative" ref={uploadMenuRef}>
                     <button
@@ -810,7 +809,6 @@ function App() {
                             <span className="text-[10px] font-bold text-cyan-400">.xlsx / .xls</span>
                           </div>
 
-                          {/* Opción 1: Tareas y Viajes */}
                           <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-900/70 hover:bg-cyan-500/15 border border-cyan-500/25 hover:border-cyan-400/60 cursor-pointer transition-all group">
                             <div className="flex items-center gap-3">
                               <div className="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center border border-cyan-400/30">
@@ -833,7 +831,6 @@ function App() {
                             <input type="file" accept=".xlsx, .xls" onChange={handleFileUpload} className="hidden" />
                           </label>
 
-                          {/* Opción 2: Planillas Intermunicipales */}
                           <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-900/70 hover:bg-emerald-500/15 border border-emerald-500/25 hover:border-emerald-400/60 cursor-pointer transition-all group">
                             <div className="flex items-center gap-3">
                               <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center border border-emerald-400/30">
@@ -856,7 +853,6 @@ function App() {
                             <input type="file" accept=".xlsx, .xls" onChange={handlePlanillasUpload} className="hidden" />
                           </label>
 
-                          {/* Opción 3: Velocidad Excesiva GPS */}
                           <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-900/70 hover:bg-rose-500/15 border border-rose-500/25 hover:border-rose-400/60 cursor-pointer transition-all group">
                             <div className="flex items-center gap-3">
                               <div className="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-300 flex items-center justify-center border border-rose-400/30">
@@ -885,7 +881,6 @@ function App() {
                   </div>
                 )}
 
-                {/* 2. Cobertura en la Nube y Auditoría (Solo Admin) */}
                 {canDelete && (
                   <button
                     type="button"
@@ -899,7 +894,6 @@ function App() {
                   </button>
                 )}
 
-                {/* 3. Reportes Excel + Compact Clear Button */}
                 {(allTrips.length > 0 || telemetryData.length > 0) && (
                   <>
                     <button
@@ -1011,9 +1005,9 @@ function App() {
                 <>
                   <button
                     onClick={() => setActiveTab('general')}
-                    className={`relative px-6 md:px-8 py-3 rounded-full text-xs md:text-sm font-extrabold transition-all duration-300 ease-out outline-none overflow-hidden z-10 tracking-wide ${
+                    className={`nav-tab relative px-6 md:px-8 py-3 rounded-full text-xs md:text-sm font-extrabold transition-all duration-300 ease-out outline-none overflow-hidden z-10 tracking-wide ${
                       activeTab === 'general'
-                        ? 'text-cyan-300 shadow-[0_0_20px_rgba(6,182,212,0.4)] border border-cyan-400/50'
+                        ? 'nav-tab-active text-cyan-300 shadow-[0_0_20px_rgba(6,182,212,0.4)] border border-cyan-400/50'
                         : 'text-slate-400 hover:text-cyan-200 border border-transparent'
                     }`}
                   >
@@ -1022,9 +1016,9 @@ function App() {
                   </button>
                   <button
                     onClick={() => setActiveTab('individual')}
-                    className={`relative px-6 md:px-8 py-3 rounded-full text-xs md:text-sm font-extrabold transition-all duration-300 ease-out outline-none overflow-hidden z-10 tracking-wide ${
+                    className={`nav-tab relative px-6 md:px-8 py-3 rounded-full text-xs md:text-sm font-extrabold transition-all duration-300 ease-out outline-none overflow-hidden z-10 tracking-wide ${
                       activeTab === 'individual'
-                        ? 'text-cyan-300 shadow-[0_0_20px_rgba(6,182,212,0.4)] border border-cyan-400/50'
+                        ? 'nav-tab-active text-cyan-300 shadow-[0_0_20px_rgba(6,182,212,0.4)] border border-cyan-400/50'
                         : 'text-slate-400 hover:text-cyan-200 border border-transparent'
                     }`}
                   >
@@ -1036,9 +1030,9 @@ function App() {
               {telemetryData.length > 0 && (
                 <button
                   onClick={() => setActiveTab('telemetry')}
-                  className={`relative px-6 md:px-8 py-3 rounded-full text-xs md:text-sm font-extrabold transition-all duration-300 ease-out outline-none overflow-hidden z-10 tracking-wide ${
+                  className={`nav-tab nav-tab-alert relative px-6 md:px-8 py-3 rounded-full text-xs md:text-sm font-extrabold transition-all duration-300 ease-out outline-none overflow-hidden z-10 tracking-wide ${
                     activeTab === 'telemetry'
-                      ? 'text-rose-300 shadow-[0_0_20px_rgba(244,63,94,0.4)] border border-rose-400/50'
+                      ? 'nav-tab-active text-rose-300 shadow-[0_0_20px_rgba(244,63,94,0.4)] border border-rose-400/50'
                       : 'text-slate-400 hover:text-rose-200 border border-transparent'
                   }`}
                 >

@@ -39,12 +39,19 @@ function applyChartTheme() {
 applyChartTheme();
 
 export default function GeneralDashboard({ allTrips, onDrillDown, telemetryData = [] }) {
+  const [isLight, setIsLight] = useState(() => document.body.classList.contains('light-mode'));
+
   useEffect(() => {
-    applyChartTheme();
-    const observer = new MutationObserver(applyChartTheme);
+    const syncTheme = () => {
+      applyChartTheme();
+      setIsLight(document.body.classList.contains('light-mode'));
+    };
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
     observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
   }, []);
+
   const [vehiculoViewMode, setVehiculoViewMode] = useState('TOP10'); // TOP10, ALL, SINGLE
   const [selectedVehiculo, setSelectedVehiculo] = useState('');
 
@@ -191,8 +198,13 @@ export default function GeneralDashboard({ allTrips, onDrillDown, telemetryData 
       {
         label: 'Número de Viajes',
         data: vehiculosChartData.map(v => v.count),
-        backgroundColor: 'rgba(59, 130, 246, 0.85)',
-        borderColor: 'rgba(37, 99, 235, 1)',
+        backgroundColor: isLight
+          ? vehiculosChartData.map((_, idx) => (idx === 0 ? '#2563eb' : '#0f172a'))
+          : 'rgba(59, 130, 246, 0.85)',
+        hoverBackgroundColor: isLight ? '#1d4ed8' : 'rgba(37, 99, 235, 0.95)',
+        borderColor: isLight
+          ? vehiculosChartData.map((_, idx) => (idx === 0 ? '#1d4ed8' : '#0f172a'))
+          : 'rgba(37, 99, 235, 1)',
         borderWidth: 1,
         borderRadius: 6,
         barThickness: 'flex',
@@ -206,8 +218,9 @@ export default function GeneralDashboard({ allTrips, onDrillDown, telemetryData 
     datasets: [
       {
         data: [stats.efficiency.antes, stats.efficiency.tiempo, stats.efficiency.tarde],
-        backgroundColor: ['#10b981', '#cbd5e1', '#ef4444'],
-        borderWidth: 0,
+        backgroundColor: isLight ? ['#059669', '#0f172a', '#e11d48'] : ['#10b981', '#cbd5e1', '#ef4444'],
+        borderColor: isLight ? '#f2f5f9' : 'transparent',
+        borderWidth: isLight ? 2 : 0,
         hoverOffset: 4,
       },
     ],
@@ -221,12 +234,12 @@ export default function GeneralDashboard({ allTrips, onDrillDown, telemetryData 
         backgroundColor: (context) => {
           const point = context.raw;
           if (!point) return 'rgba(148, 163, 184, 0.6)';
-          if (point.x > RISK_DELAY_THRESHOLD && point.y > RISK_SPEED_THRESHOLD) return 'rgba(225, 29, 72, 0.8)'; // Red - High Risk
-          if (point.x > RISK_DELAY_THRESHOLD || point.y > RISK_SPEED_THRESHOLD) return 'rgba(245, 158, 11, 0.8)'; // Orange - Medium Risk
-          return 'rgba(16, 185, 129, 0.8)'; // Green - Safe
+          if (point.x > RISK_DELAY_THRESHOLD && point.y > RISK_SPEED_THRESHOLD) return 'rgba(225, 29, 72, 0.85)'; // Red - High Risk
+          if (point.x > RISK_DELAY_THRESHOLD || point.y > RISK_SPEED_THRESHOLD) return 'rgba(245, 158, 11, 0.85)'; // Orange - Medium Risk
+          return 'rgba(16, 185, 129, 0.85)'; // Green - Safe
         },
-        borderColor: '#fff',
-        borderWidth: 1,
+        borderColor: isLight ? '#f2f5f9' : '#fff',
+        borderWidth: 1.5,
         pointRadius: 8,
         pointHoverRadius: 12,
       }
@@ -248,8 +261,18 @@ export default function GeneralDashboard({ allTrips, onDrillDown, telemetryData 
       }
     },
     scales: {
-      x: { title: { display: true, text: 'Impuntualidad (Minutos acumulados)' }, beginAtZero: true },
-      y: { title: { display: true, text: 'Imprudencia (Excesos de Velocidad)' }, beginAtZero: true }
+      x: {
+        title: { display: true, text: 'Impuntualidad (Minutos acumulados)', color: isLight ? '#475569' : '#cbd5e1' },
+        grid: { color: isLight ? '#d5dce6' : 'rgba(255,255,255,0.08)' },
+        ticks: { color: isLight ? '#475569' : '#cbd5e1' },
+        beginAtZero: true
+      },
+      y: {
+        title: { display: true, text: 'Imprudencia (Excesos de Velocidad)', color: isLight ? '#475569' : '#cbd5e1' },
+        grid: { color: isLight ? '#d5dce6' : 'rgba(255,255,255,0.08)' },
+        ticks: { color: isLight ? '#475569' : '#cbd5e1' },
+        beginAtZero: true
+      }
     }
   };
 
@@ -269,7 +292,7 @@ export default function GeneralDashboard({ allTrips, onDrillDown, telemetryData 
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+        backgroundColor: 'rgba(15, 23, 42, 0.94)',
         titleFont: { family: "'Outfit', sans-serif", size: 13 },
         bodyFont: { family: "'Outfit', sans-serif", size: 12 },
         padding: 12,
@@ -278,8 +301,15 @@ export default function GeneralDashboard({ allTrips, onDrillDown, telemetryData 
       }
     },
     scales: {
-      x: { grid: { display: false }, ticks: { font: { family: "'Outfit', sans-serif" } } },
-      y: { border: { dash: [4, 4] }, grid: { color: '#f1f5f9' }, ticks: { font: { family: "'Outfit', sans-serif" }, stepSize: 1 } }
+      x: {
+        grid: { display: false },
+        ticks: { color: isLight ? '#0f172a' : '#cbd5e1', font: { family: "'Outfit', sans-serif", weight: isLight ? '700' : '500' } }
+      },
+      y: {
+        border: { dash: [4, 4] },
+        grid: { color: isLight ? '#d5dce6' : 'rgba(255,255,255,0.08)' },
+        ticks: { color: isLight ? '#475569' : '#cbd5e1', font: { family: "'Outfit', sans-serif" }, stepSize: 1 }
+      }
     }
   };
 
@@ -292,7 +322,7 @@ export default function GeneralDashboard({ allTrips, onDrillDown, telemetryData 
         const dataIndex = elements[0].index;
         if (dataIndex === 0) setEffViewMode('ANTES');
         else if (dataIndex === 2) setEffViewMode('TARDE');
-        else setEffViewMode('GLOBAL'); // A Tiempo resets it or you can ignore
+        else setEffViewMode('GLOBAL');
       }
     },
     onHover: (event, chartElement) => {
@@ -301,7 +331,7 @@ export default function GeneralDashboard({ allTrips, onDrillDown, telemetryData 
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+        backgroundColor: 'rgba(15, 23, 42, 0.94)',
         titleFont: { family: "'Outfit', sans-serif", size: 13 },
         bodyFont: { family: "'Outfit', sans-serif", size: 12 },
         padding: 12,
@@ -318,9 +348,19 @@ export default function GeneralDashboard({ allTrips, onDrillDown, telemetryData 
     'bg-rose-400': 'text-rose-600',
   };
 
+  const lightAccentBarMap = {
+    'bg-blue-400': 'bg-[#2563eb]',
+    'bg-emerald-400': 'bg-[#059669]',
+    'bg-indigo-400': 'bg-[#4f46e5]',
+    'bg-amber-400': 'bg-[#d97706]',
+    'bg-rose-400': 'bg-[#e11d48]',
+  };
+
   const StatCard = ({ title, value, colorClass, iconPath, tooltipText }) => (
     <Tilt tiltMaxAngleX={5} tiltMaxAngleY={5} scale={1.02} transitionSpeed={2000} className="h-full">
       <div className="relative overflow-hidden glass-panel rounded-3xl p-6 group transition-all duration-500 h-full cursor-help">
+        {/* Subtle top accent bar in Light Mode to highlight each KPI card */}
+        <div className={`light-only absolute top-0 left-0 right-0 h-1 ${lightAccentBarMap[colorClass] || 'bg-[#0f172a]'}`}></div>
         <div className={`absolute top-0 right-0 -mt-8 -mr-8 w-32 h-32 rounded-full blur-3xl opacity-50 ${colorClass}`}></div>
         
         {/* Tooltip */}
@@ -592,11 +632,11 @@ export default function GeneralDashboard({ allTrips, onDrillDown, telemetryData 
                       className="flex items-center gap-3 text-xs font-bold text-slate-300 hover:text-emerald-400 transition-colors cursor-pointer group"
                       title="Ver puestos con llegadas antes de tiempo"
                     >
-                      <span className="w-7 h-3 rounded-sm bg-[#10b981] shadow-sm shrink-0 group-hover:scale-105 transition-transform"></span>
+                      <span className={`w-7 h-3 rounded-sm ${isLight ? 'bg-[#059669]' : 'bg-[#10b981]'} shadow-sm shrink-0 group-hover:scale-105 transition-transform`}></span>
                       <span>Llegada Antes (&lt; -{PUNCTUALITY_TOLERANCE_MIN} min)</span>
                     </button>
                     <div className="flex items-center gap-3 text-xs font-bold text-slate-300">
-                      <span className="w-7 h-3 rounded-sm bg-[#cbd5e1] shadow-sm shrink-0"></span>
+                      <span className={`w-7 h-3 rounded-sm ${isLight ? 'bg-[#0f172a]' : 'bg-[#cbd5e1]'} shadow-sm shrink-0`}></span>
                       <span>A Tiempo (±{PUNCTUALITY_TOLERANCE_MIN} min)</span>
                     </div>
                     <button 
@@ -605,8 +645,8 @@ export default function GeneralDashboard({ allTrips, onDrillDown, telemetryData 
                       className="flex items-center gap-3 text-xs font-bold text-slate-300 hover:text-rose-400 transition-colors cursor-pointer group"
                       title="Ver puestos con retrasos"
                     >
-                      <span className="w-7 h-3 rounded-sm bg-[#ef4444] shadow-sm shrink-0 group-hover:scale-105 transition-transform"></span>
-                      <span>Retraso (&gt; PUNCTUALITY_TOLERANCE_MIN min)</span>
+                      <span className={`w-7 h-3 rounded-sm ${isLight ? 'bg-[#e11d48]' : 'bg-[#ef4444]'} shadow-sm shrink-0 group-hover:scale-105 transition-transform`}></span>
+                      <span>Retraso (&gt; {PUNCTUALITY_TOLERANCE_MIN} min)</span>
                     </button>
                  </div>
               </div>

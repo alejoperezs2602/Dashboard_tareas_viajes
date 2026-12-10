@@ -4,6 +4,7 @@ import Tilt from 'react-parallax-tilt';
 import { SPEED_LIMIT_KMH, DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, MAP_TILE_URL, MAP_ATTRIBUTION, SPEEDING_MARKER_STYLE, ROUTE_POLYLINE_STYLE } from '../constants/index.js';
 import { timeToMs, matchDate } from '../utils/dateUtils.js';
 import SearchableSelect from './ui/SearchableSelect.jsx';
+import TimeField from './ui/TimeField.jsx';
 
 function MapController({ targetPoint }) {
   const map = useMap();
@@ -35,8 +36,45 @@ const fetchAddress = async (lat, lng) => {
   }
 };
 
+// Convierte "HH:mm" en milisegundos desde medianoche
+const hhmmToMs = (val) => (val ? timeToMs(val) : null);
+
+const TIME_PRESETS = [
+  { label: 'Madrugada', start: '00:00', end: '05:59' },
+  { label: 'Mañana', start: '06:00', end: '11:59' },
+  { label: 'Tarde', start: '12:00', end: '17:59' },
+  { label: 'Noche', start: '18:00', end: '23:59' },
+];
+
 export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTrips = [], planillasMap = null }) {
   const [selectedInterno, setSelectedInterno] = useState('');
+  // Filtro opcional de franja horaria (vacío = mostrar todo). La fecha ya viene filtrada globalmente.
+  const [showRangeFilter, setShowRangeFilter] = useState(false);
+  const [rangeStart, setRangeStart] = useState('');
+  const [rangeEnd, setRangeEnd] = useState('');
+  const startMs = hhmmToMs(rangeStart);
+  const endMs = hhmmToMs(rangeEnd);
+  const isRangeActive = startMs !== null || endMs !== null;
+  const isRangeInvalid = false;
+  // Si "Desde" es mayor que "Hasta" la franja cruza la medianoche (ej. 22:00 → 04:00)
+  const crossesMidnight = startMs !== null && endMs !== null && startMs > endMs;
+
+  const isInRange = (p) => {
+    if (!isRangeActive) return true;
+    if (!p.hora) return false;
+    const t = timeToMs(p.hora);
+    const s = startMs ?? 0;
+    const e = (endMs ?? (86400000 - 60000)) + 59999; // incluye el minuto final completo
+    return crossesMidnight ? (t >= s || t <= e) : (t >= s && t <= e);
+  };
+
+  const rangeLabel = `${rangeStart || '00:00'} — ${rangeEnd || '23:59'}`;
+
+  const clearRange = () => {
+    setRangeStart('');
+    setRangeEnd('');
+    setSelectedAlert(null);
+  };
   const [selectedAlert, setSelectedAlert] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationStatus, setGenerationStatus] = useState('');
@@ -44,8 +82,15 @@ export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTr
   const reportRef = useRef(null);
 
   const vehiclesList = useMemo(() => {
-    return [...telemetryData].sort((a, b) => b.excesos - a.excesos);
-  }, [telemetryData]);
+    const list = telemetryData.map(v => ({
+      ...v,
+      excesosRango: isRangeActive && !isRangeInvalid
+        ? (v.puntos || []).filter(p => p.esExceso && isInRange(p)).length
+        : v.excesos
+    }));
+    return list.sort((a, b) => b.excesosRango - a.excesosRango);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [telemetryData, startMs, endMs, isRangeInvalid]);
 
   const selectedVehicleData = useMemo(() => {
     return telemetryData.find(v => v.interno === selectedInterno) || null;
@@ -55,6 +100,8 @@ export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTr
   useEffect(() => {
     setResolvedAddresses({});
   }, [selectedInterno]);
+
+  const addrKey = (p) => `${p.lat},${p.lng}`;
 
   const reportData = useMemo(() => {
     if (!selectedVehicleData || selectedVehicleData.excesos === 0) return [];
@@ -81,7 +128,7 @@ export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTr
     };
 
     // Enrich each alert with the corresponding trip and driver from Planillas / allTrips
-    return selectedVehicleData.puntos.filter(p => p.esExceso).map(alert => {
+    return selectedVehicleData.puntos.filter(p => p.esExceso && isInRange(p)).map(alert => {
       let matchedTripLabel = 'Sin viaje registrado';
       let matchedTrip = null;
       let fueraDeHorario = false;
@@ -166,7 +213,8 @@ export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTr
         viajeStr: matchedTripLabel 
       };
     });
-  }, [selectedVehicleData, allTrips, rawTrips, planillasMap]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedVehicleData, allTrips, rawTrips, planillasMap, startMs, endMs, isRangeInvalid]);
 
   // Si hay un vehículo seleccionado, calculamos el centro inicial del mapa
   const mapCenter = useMemo(() => {
@@ -189,9 +237,9 @@ export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTr
       
       for (let i = 0; i < reportData.length; i++) {
         const p = reportData[i];
-        if (!newAddresses[i]) {
+        if (!newAddresses[addrKey(p)]) {
           setGenerationStatus(`Obteniendo dirección ${i + 1} de ${reportData.length}...`);
-          newAddresses[i] = await fetchAddress(p.lat, p.lng);
+          newAddresses[addrKey(p)] = await fetchAddress(p.lat, p.lng);
           hasNewAddresses = true;
           // Delay to respect OpenStreetMap API limit
           await new Promise(resolve => setTimeout(resolve, 1000));
@@ -221,7 +269,10 @@ export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTr
       
       const link = document.createElement('a');
       link.href = dataUrl;
-      link.download = `Reporte_Velocidad_Vehiculo_${selectedInterno}.png`;
+      const rangeSuffix = isRangeActive && !isRangeInvalid
+        ? `_${(rangeStart || '00:00').replace(':', 'h')}_a_${(rangeEnd || '23:59').replace(':', 'h')}`
+        : '';
+      link.download = `Reporte_Velocidad_Vehiculo_${selectedInterno}${rangeSuffix}.png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -246,6 +297,21 @@ export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTr
             <p className="text-sm font-medium text-slate-400/80">Identificador visual de excesos de velocidad (&gt; {SPEED_LIMIT_KMH} km/h)</p>
           </div>
           
+          <div className="w-full md:w-auto flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+          <button
+            type="button"
+            onClick={() => setShowRangeFilter(v => !v)}
+            className={`h-[46px] px-4 rounded-xl border text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
+              isRangeActive
+                ? 'bg-rose-500/20 border-rose-400/60 text-rose-300'
+                : 'bg-slate-800/40 border-white/10 text-slate-300 hover:bg-slate-700/60'
+            }`}
+            title="Filtro opcional por franja horaria"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            {isRangeActive ? rangeLabel : 'Franja horaria'}
+            <svg className={`w-3 h-3 transition-transform ${showRangeFilter ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+          </button>
           <div className="w-full md:w-64">
             <SearchableSelect 
               label="Vehículo (N° Int)"
@@ -258,7 +324,7 @@ export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTr
                 { value: '', label: 'Seleccione un vehículo...' },
                 ...vehiclesList.map(v => ({
                   value: v.interno,
-                  label: `${v.interno} (${v.excesos} excesos)`
+                  label: `${v.interno} (${v.excesosRango} excesos)`
                 }))
               ]}
               placeholder="Seleccione un vehículo..."
@@ -266,7 +332,55 @@ export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTr
               theme="rose"
             />
           </div>
+          </div>
         </div>
+
+        {showRangeFilter && (
+          <div className="mt-6 pt-6 border-t border-slate-300/20">
+            <div className="flex flex-col md:flex-row md:items-end gap-4">
+              <div className="flex-1 md:max-w-[220px]">
+                <TimeField label="Desde" value={rangeStart} placeholder="00:00" onChange={(v) => { setRangeStart(v); setSelectedAlert(null); }} />
+              </div>
+              <div className="hidden md:flex items-center h-[46px] text-slate-500 font-black">→</div>
+              <div className="flex-1 md:max-w-[220px]">
+                <TimeField label="Hasta" value={rangeEnd} placeholder="23:59" onChange={(v) => { setRangeEnd(v); setSelectedAlert(null); }} />
+              </div>
+              <div className="flex flex-wrap items-center gap-2 md:ml-2">
+                {TIME_PRESETS.map(pr => {
+                  const active = rangeStart === pr.start && rangeEnd === pr.end;
+                  return (
+                    <button
+                      key={pr.label}
+                      type="button"
+                      onClick={() => { setRangeStart(pr.start); setRangeEnd(pr.end); setSelectedAlert(null); }}
+                      className={`h-[34px] px-3 rounded-full border text-[11px] font-bold uppercase tracking-wider transition-all ${
+                        active
+                          ? 'bg-rose-500 border-rose-400 text-white'
+                          : 'bg-slate-800/40 border-white/10 text-slate-300 hover:bg-slate-700/60'
+                      }`}
+                      title={`${pr.start} – ${pr.end}`}
+                    >
+                      {pr.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={clearRange}
+                disabled={!isRangeActive}
+                className="h-[46px] px-5 md:ml-auto rounded-xl border border-white/10 bg-slate-800/40 text-slate-300 text-xs font-bold uppercase tracking-wider hover:bg-slate-700/60 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              >
+                Limpiar
+              </button>
+            </div>
+            <p className="mt-3 text-xs font-semibold text-slate-400/80">
+              {isRangeActive
+                ? `Mostrando alertas entre ${rangeLabel}${crossesMidnight ? ' (cruza medianoche)' : ''}. El reporte descargado usará esta franja.`
+                : 'Opcional: sin franja horaria se muestran todas las alertas del periodo cargado.'}
+            </p>
+          </div>
+        )}
       </div>
 
       {!selectedVehicleData ? (
@@ -286,11 +400,11 @@ export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTr
                     Alertas
                   </h3>
                   <p className="text-sm font-medium text-slate-400/80 mt-1">
-                    {selectedVehicleData.excesos} registros de velocidad alta
+                    {reportData.length} registros de velocidad alta{isRangeActive && !isRangeInvalid ? ' en el rango' : ''}
                   </p>
                 </div>
                 
-                {selectedVehicleData.excesos > 0 && (
+                {reportData.length > 0 && (
                   <button 
                     onClick={handleDownloadReport}
                     disabled={isGenerating}
@@ -361,7 +475,9 @@ export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTr
                   <div className="flex h-full items-center justify-center text-emerald-500 font-bold text-center">
                     <div className="flex flex-col items-center">
                       <svg className="w-12 h-12 mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                      No hay excesos de velocidad registrados para este vehículo.
+                      {isRangeActive && !isRangeInvalid
+                        ? 'No hay excesos de velocidad en el rango seleccionado.'
+                        : 'No hay excesos de velocidad registrados para este vehículo.'}
                     </div>
                   </div>
                 )}
@@ -426,9 +542,14 @@ export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTr
                 Reporte de Velocidad
               </h1>
               <p className="text-slate-500 mt-2 font-medium">Historial de alertas - Vehículo <span className="text-rose-600 font-bold">{selectedInterno}</span></p>
+              {isRangeActive && !isRangeInvalid && (
+                <p className="text-slate-500 text-sm mt-1 font-semibold">
+                  Franja horaria: <span className="text-slate-800">{rangeLabel}</span>
+                </p>
+              )}
             </div>
             <div className="text-right">
-              <p className="text-2xl font-black text-slate-900">{selectedVehicleData?.excesos || 0}</p>
+              <p className="text-2xl font-black text-slate-900">{reportData.length}</p>
               <p className="text-xs text-slate-500 uppercase tracking-wider font-bold">Total Excesos</p>
             </div>
           </div>
@@ -458,7 +579,7 @@ export default function TelemetryDashboard({ telemetryData, allTrips = [], rawTr
                         {p.conductorFinal}
                       </td>
                       <td className="py-3 text-slate-600 text-xs pr-4 font-medium">
-                        {resolvedAddresses[idx] || `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`}
+                        {resolvedAddresses[addrKey(p)] || `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`}
                       </td>
                       <td className="py-3 text-right">
                         <span className="bg-white text-slate-700 font-bold text-xs px-2 py-1 rounded-lg border border-slate-300 inline-block shadow-sm">

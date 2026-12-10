@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&family=Inter:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 @import 'leaflet/dist/leaflet.css';
 
@@ -35,36 +35,77 @@
 }
 
 /* ============================================================
-   LIGHT MODE TOKENS — Diseño plano corporativo
-   Verde #2D6A4F dominante, Amarillo #FFD100 acento
+   LIGHT MODE TOKENS — "Executive Soft Light" (Blanco tenue sin deslumbramiento)
+   Lienzo gris pizarra suave (#e4e8f0), tarjetas blanco perla tenue (#f2f5f9),
+   sub-paneles contrastados (#e7ecf3), tinta oscura profunda (#0f172a)
+   y acentos semánticos de alto contraste.
    ============================================================ */
 body.light-mode {
-  --color-bg-base:  #f0f4f1;
-  --color-bg-panel: #ffffff;
-  --color-bg-inner: #f7faf8;
-  --color-bg-input: #f0f4f1;
-  --color-bg-hover: rgba(45, 106, 79, 0.05);
+  --ink:        #0f172a;
+  --ink-2:      #1e293b;
+  --muted:      #475569;
+  --faint:      #64748b;
+  --line:       #d0d7e2;
+  --line-2:     #b8c2d1;
+  --canvas:     #e4e8f0;
+  --surface:    #f2f5f9;
+  --subtle:     #e6ebf2;
+  --subtle-hover: #dce3ed;
 
-  --color-text-primary:   #1a1a2e;
-  --color-text-secondary: #2d3748;
-  --color-text-muted:     #4a5568;
-  --color-text-faint:     #718096;
+  --accent-blue:        #1d4ed8;
+  --accent-blue-solid:  #2563eb;
+  --accent-blue-bg:     #dbeafe;
+  --accent-blue-bd:     #93c5fd;
+  --accent-green:       #065f46;
+  --accent-green-solid: #059669;
+  --accent-green-bg:    #d1fae5;
+  --accent-green-bd:    #6ee7b7;
+  --accent-amber:       #92400e;
+  --accent-amber-solid: #d97706;
+  --accent-amber-bg:    #fef3c7;
+  --accent-amber-bd:    #fcd34d;
+  --accent-orange:      #9a3412;
+  --accent-orange-solid:#ea580c;
+  --accent-orange-bg:   #ffedd5;
+  --accent-orange-bd:   #fdba74;
+  --accent-red:         #be123c;
+  --accent-red-solid:   #dc2626;
+  --accent-red-bg:      #ffe4e6;
+  --accent-red-bd:      #fda4af;
+  --accent-indigo:      #3730a3;
+  --accent-indigo-solid:#4f46e5;
+  --accent-indigo-bg:   #e0e7ff;
+  --accent-indigo-bd:   #a5b4fc;
+  --accent-fuchsia:     #86198f;
+  --accent-fuchsia-bg:  #fae8ff;
+  --accent-fuchsia-bd:  #f0abfc;
 
-  --color-border:       #dce5df;
-  --color-border-light: #e8efe9;
+  --color-bg-base:  var(--canvas);
+  --color-bg-panel: var(--surface);
+  --color-bg-inner: var(--subtle);
+  --color-bg-input: var(--surface);
+  --color-bg-hover: var(--subtle-hover);
 
-  --glass-bg: #ffffff;
-  --glass-border: #dce5df;
-  --glass-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --color-text-primary:   var(--ink);
+  --color-text-secondary: var(--ink-2);
+  --color-text-muted:     var(--muted);
+  --color-text-faint:     var(--faint);
+
+  --color-border:       var(--line);
+  --color-border-light: var(--line);
+
+  --glass-bg: var(--surface);
+  --glass-border: var(--line);
+  --glass-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
   --glass-glare: none;
 
-  --scrollbar-thumb: rgba(45, 106, 79, 0.25);
-  --scrollbar-thumb-hover: rgba(45, 106, 79, 0.45);
+  --scrollbar-thumb: rgba(15,23,42,0.24);
+  --scrollbar-thumb-hover: rgba(15,23,42,0.42);
 
-  --chart-text: #2d3748;
-  --chart-border: #dce5df;
-  --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-text: #1a1a2e;
+  --chart-text: #334155;
+  --chart-border: #d5dce6;
+  --chart-tooltip-bg: #0f172a;
+  --chart-tooltip-text: #f8fafc;
 }
 
 /* ============================================================
@@ -86,6 +127,7 @@ body.light-mode {
 
   body.light-mode {
     background-image: none;
+    font-family: 'Outfit', sans-serif;
   }
 }
 
@@ -125,24 +167,11 @@ body.light-mode {
     z-index: 0;
   }
 
-  /* Light mode: flat cards — no glass, no glare, no noise */
-  body.light-mode .glass-panel {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  body.light-mode .glass-panel::after,
-  body.light-mode .glass-panel::before {
-    display: none !important;
-  }
-
   .inner-depth {
     background: var(--color-bg-inner);
     box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(255, 255, 255, 0.05);
     border: 1px solid var(--color-border-light);
     transition: background 0.3s ease;
-  }
-  body.light-mode .inner-depth {
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05) !important;
   }
 
   .table-row-glass {
@@ -155,13 +184,11 @@ body.light-mode {
   .table-row-glass:hover {
     background: var(--color-bg-hover);
   }
-  body.light-mode .table-row-glass {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    box-shadow: none !important;
-    border-color: #e8efe9 !important;
-  }
 }
+
+/* Elementos que solo existen en el tema claro (p. ej. barra de acento de KPI) */
+.light-only { display: none; }
+body.light-mode .light-only { display: block; }
 
 /* ============================================================
    SEMANTIC UTILITY CLASSES
@@ -175,136 +202,289 @@ body.light-mode {
 .border-subtle { border-color: var(--color-border); }
 
 /* ============================================================
-   LIGHT MODE — TAILWIND INLINE OVERRIDES
+   ===============  LIGHT MODE — EXECUTIVE DESIGN  ============
    ============================================================ */
 
-/* --- TEXTS --- */
+/* ---------- 1. Superficies de tarjetas en modo claro (mismo diseño y forma que modo oscuro, colores limpios ejecutivos) ---------- */
+body.light-mode .glass-panel {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.light-mode .glass-panel::after,
+body.light-mode .glass-panel::before { display: none !important; }
+
+/* Fondos animados neón del fondo → ocultos para conservar el lienzo limpio #f4f5f7 */
+body.light-mode .animate-blob,
+body.light-mode .blur-3xl,
+body.light-mode [class*="blur-[150px]"] { display: none !important; }
+
+/* Sombras neón → sombras limpias suaves acordes al tono claro */
+body.light-mode [class*="shadow-[0_0_"],
+body.light-mode [class*="shadow-[0_4px"],
+body.light-mode [class*="shadow-[0_8px"],
+body.light-mode [class*="shadow-[0_10px"],
+body.light-mode [class*="shadow-[0_2px"],
+body.light-mode [class*="shadow-[0_20px"],
+body.light-mode [class*="shadow-[inset"],
+body.light-mode [class*="hover:shadow-[0_"]:hover { box-shadow: 0 4px 14px rgba(15,23,42,0.06) !important; }
+body.light-mode [class*="shadow-[0_25px"] { box-shadow: 0 20px 45px -12px rgba(15,23,42,0.16) !important; }
+body.light-mode [class*="drop-shadow"] { filter: none !important; }
+body.light-mode .backdrop-blur-sm,
+body.light-mode .backdrop-blur-md,
+body.light-mode .backdrop-blur-xl,
+body.light-mode .backdrop-blur-2xl { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* Contenedores de profundidad / filas */
+body.light-mode .inner-depth {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.05) !important;
+}
+body.light-mode .table-row-glass {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-color: var(--line) !important;
+}
+
+/* ---------- 2. Texto: tinta oscura jerarquizada ---------- */
+body.light-mode .text-white,
 body.light-mode .text-slate-100,
 body.light-mode .text-slate-200,
-body.light-mode .text-white        { color: #1a1a2e !important; }
-body.light-mode .text-slate-300    { color: #2d3748 !important; }
-body.light-mode .text-slate-300\/80 { color: #4a5568 !important; }
-body.light-mode .text-slate-400    { color: #4a5568 !important; }
-body.light-mode .text-slate-500    { color: #718096 !important; }
-body.light-mode .text-slate-600    { color: #4a5568 !important; }
+body.light-mode .text-slate-900,
+body.light-mode .text-slate-950      { color: var(--ink) !important; }
+body.light-mode .text-slate-300,
+body.light-mode .text-slate-800,
+body.light-mode .text-slate-700      { color: var(--ink-2) !important; }
+body.light-mode .text-slate-300\/80,
+body.light-mode .text-slate-400,
+body.light-mode .text-slate-400\/80,
+body.light-mode .text-slate-600      { color: var(--muted) !important; }
+body.light-mode .text-slate-500,
+body.light-mode .text-white\/50      { color: var(--faint) !important; }
+body.light-mode .text-slate-700\/50  { color: #e5e7eb !important; } /* pista del anillo de salud */
 
-/* --- BACKGROUNDS --- */
-body.light-mode .bg-black\/20,
-body.light-mode .bg-black\/30,
-body.light-mode .bg-black\/40,
-body.light-mode .bg-white\/5,
-body.light-mode .bg-white\/10   { background-color: rgba(45,106,79,0.04) !important; }
-
-body.light-mode .bg-slate-800,
-body.light-mode .bg-slate-800\/40,
-body.light-mode .bg-slate-800\/50,
-body.light-mode .bg-slate-800\/80,
-body.light-mode .bg-slate-800\/90  { background-color: #f7faf8 !important; }
-
-body.light-mode .bg-slate-900      { background-color: #f0f4f1 !important; }
-body.light-mode .bg-slate-900\/60  { background-color: rgba(26,26,46,0.35) !important; }
-
-/* --- BORDERS --- */
-body.light-mode .border-white\/5,
-body.light-mode .border-white\/10   { border-color: #dce5df !important; }
-body.light-mode .border-white\/20,
-body.light-mode .border-white\/50   { border-color: #c5d1c8 !important; }
-body.light-mode .border-slate-700,
-body.light-mode .border-slate-600   { border-color: #dce5df !important; }
-
-/* --- INPUTS --- */
-body.light-mode input[type="date"],
-body.light-mode select       { color: #1a1a2e !important; color-scheme: light; }
-body.light-mode select option { background-color: #fff; color: #1a1a2e; }
-body.light-mode ::placeholder { color: #a0aec0 !important; }
-
-/* --- STAT CARD ICON BOX --- */
-body.light-mode .bg-white\/10 {
-  background-color: #edf5ef !important;
-  border-color: #dce5df !important;
-}
-
-/* ============================================================
-   ACCENT COLORS — Corporativos
-   Todo el cyan/blue/indigo → Verde #2D6A4F
-   Emerald → Verde #2D6A4F
-   Amber → Amarillo oscuro #b8860b (legible)
-   Rose → Rojo #c53030 (alertas)
-   ============================================================ */
-body.light-mode .text-cyan-400,
-body.light-mode .text-cyan-300    { color: #2D6A4F !important; }
-body.light-mode .text-blue-400,
-body.light-mode .text-blue-300    { color: #2D6A4F !important; }
-body.light-mode .text-emerald-500,
-body.light-mode .text-emerald-400,
-body.light-mode .text-emerald-300 { color: #2D6A4F !important; }
-body.light-mode .text-amber-400,
-body.light-mode .text-amber-300   { color: #b8860b !important; }
-body.light-mode .text-rose-500,
-body.light-mode .text-rose-400,
-body.light-mode .text-rose-300    { color: #c53030 !important; }
-body.light-mode .text-indigo-400,
-body.light-mode .text-indigo-300  { color: #2D6A4F !important; }
-
-/* Title gradient → dark to green */
+/* Título principal con degradado → tinta sólida */
 body.light-mode .from-white.to-white\/70 {
-  --tw-gradient-from: #1a1a2e !important;
-  --tw-gradient-to: #2D6A4F !important;
-}
-
-/* Component gradient backgrounds → flat */
-body.light-mode .from-blue-900\/40,
-body.light-mode .from-emerald-900\/40,
-body.light-mode .from-rose-900\/40,
-body.light-mode .from-slate-800\/50,
-body.light-mode .from-cyan-900\/40 {
   background-image: none !important;
-  background-color: #f7faf8 !important;
+  color: var(--ink) !important;
+  -webkit-text-fill-color: var(--ink) !important;
 }
 
-/* --- ACCENT BORDERS → green themed --- */
-body.light-mode .border-cyan-400\/20,
-body.light-mode .border-cyan-400\/30,
-body.light-mode .border-cyan-400\/50,
-body.light-mode .border-cyan-400\/60,
-body.light-mode .border-cyan-400\/80,
-body.light-mode .border-cyan-500\/30  { border-color: rgba(45,106,79,0.25) !important; }
+/* ---------- 3. Acentos de texto semánticos ---------- */
+body.light-mode :is(.text-cyan-200,.text-cyan-300,.text-cyan-300\/90,.text-cyan-400,.text-cyan-400\/80,.text-cyan-500,
+                    .text-blue-300,.text-blue-600,.text-blue-700)            { color: var(--accent-blue) !important; }
+body.light-mode :is(.text-emerald-200,.text-emerald-300,.text-emerald-300\/70,.text-emerald-300\/90,.text-emerald-400,
+                    .text-emerald-400\/80,.text-emerald-500,.text-emerald-600) { color: var(--accent-green) !important; }
+body.light-mode :is(.text-amber-200,.text-amber-300,.text-amber-300\/70,.text-amber-400,.text-amber-600) { color: var(--accent-amber) !important; }
+body.light-mode :is(.text-orange-400)                                         { color: var(--accent-orange) !important; }
+body.light-mode :is(.text-rose-200,.text-rose-300,.text-rose-300\/70,.text-rose-400,.text-rose-500,.text-rose-600) { color: var(--accent-red) !important; }
+body.light-mode :is(.text-indigo-200,.text-indigo-300,.text-indigo-300\/90,.text-indigo-400,.text-indigo-400\/80,
+                    .text-indigo-500,.text-indigo-600)                         { color: var(--accent-indigo) !important; }
+body.light-mode .text-fuchsia-400                                             { color: var(--accent-fuchsia) !important; }
 
-body.light-mode .border-emerald-400\/20,
-body.light-mode .border-emerald-400\/30,
-body.light-mode .border-emerald-400\/60,
-body.light-mode .border-emerald-500\/30 { border-color: rgba(45,106,79,0.25) !important; }
-
-body.light-mode .border-rose-400\/30,
-body.light-mode .border-rose-400\/80,
-body.light-mode .border-rose-500\/30    { border-color: rgba(197,48,48,0.2) !important; }
-
-body.light-mode .border-blue-500\/30    { border-color: rgba(45,106,79,0.2) !important; }
-
-/* --- ALL NEON SHADOWS → clean flat shadows --- */
-body.light-mode [class*="shadow-[0_0_"] {
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08) !important;
+/* ---------- 4. Fondos neutros (blanco tenue y sub-capas con contraste claro) ---------- */
+body.light-mode :is(.bg-white,.bg-white\/95) {
+  background-color: var(--surface) !important;
+}
+body.light-mode :is(.bg-\[\#0b0a15\],.bg-\[\#0d0f1d\],.bg-\[\#141525\],.bg-\[\#111326\]\/95) {
+  background-color: var(--surface) !important;
+  border-color: var(--line-2) !important;
+}
+body.light-mode :is(.bg-slate-900,.bg-slate-900\/40,.bg-slate-900\/50,.bg-slate-900\/60,.bg-slate-900\/70,
+                    .bg-slate-900\/80,.bg-slate-900\/95,.bg-slate-950\/75) { background-color: var(--subtle) !important; }
+body.light-mode .bg-slate-900\/90 { background-color: rgba(242, 245, 249, 0.96) !important; }
+/* El tooltip flotante de las tarjetas KPI conserva fondo oscuro ejecutivo con texto claro para máximo contraste */
+body.light-mode .group > .bg-slate-900\/90 {
+  background-color: rgba(15, 23, 42, 0.94) !important;
+}
+body.light-mode .group > .bg-slate-900\/90 .text-slate-200 {
+  color: #f8fafc !important;
+}
+body.light-mode :is(.bg-slate-800,.bg-slate-800\/30,.bg-slate-800\/40,.bg-slate-800\/50,.bg-slate-800\/60,
+                    .bg-slate-800\/70,.bg-slate-800\/80,.bg-slate-800\/90,.bg-slate-800\/95,.bg-slate-950\/20,
+                    .bg-white\/5,.bg-black\/20) {
+  background-color: var(--subtle) !important;
+  border-color: var(--line) !important;
+}
+body.light-mode :is(.bg-white\/10,.bg-slate-700\/50) {
+  background-color: #dce3ed !important;
+  border-color: var(--line-2) !important;
+}
+body.light-mode :is(.bg-slate-700,.bg-slate-600) { background-color: #cbd5e1 !important; }
+body.light-mode :is(.hover\:bg-slate-700,.hover\:bg-slate-800,.hover\:bg-slate-700\/60,.hover\:bg-slate-800\/60,
+                    .hover\:bg-slate-800\/70,.hover\:bg-white\/5,.hover\:bg-white\/10):hover {
+  background-color: var(--subtle-hover) !important;
 }
 
-/* --- BLOBS → subtle green & yellow wash --- */
-body.light-mode .bg-cyan-500\/40    { background-color: rgba(45,106,79,0.07) !important; }
-body.light-mode .bg-fuchsia-600\/40 { background-color: rgba(255,209,0,0.08) !important; }
-body.light-mode .bg-indigo-600\/40  { background-color: rgba(45,106,79,0.05) !important; }
+/* Overlays de modales */
+body.light-mode :is(.bg-black\/80,.bg-black\/60) { background-color: rgba(15,23,42,0.45) !important; }
+body.light-mode .bg-black\/40 { background-color: rgba(15,23,42,0.25) !important; }
 
-/* --- TABS: active state → green --- */
-body.light-mode .bg-cyan-400\/10    { background-color: rgba(45,106,79,0.08) !important; }
-body.light-mode .bg-rose-400\/10    { background-color: rgba(197,48,48,0.06) !important; }
+/* ---------- 5. Fondos de acento suaves (badges, alertas, estados) ---------- */
+body.light-mode :is(.bg-cyan-400\/10,.bg-cyan-500\/10,.bg-cyan-500\/15,.bg-cyan-500\/20,.bg-cyan-500\/30,.bg-cyan-500\/40,
+                    .bg-cyan-950\/30,.bg-blue-900\/40,.hover\:bg-cyan-500\/15:hover,.hover\:bg-cyan-500\/20:hover,
+                    .hover\:bg-cyan-500\/30:hover,.hover\:bg-blue-500\/20:hover,.group:hover .group-hover\:bg-cyan-500\/20) {
+  background-color: var(--accent-blue-bg) !important;
+}
+body.light-mode :is(.bg-emerald-500\/10,.bg-emerald-500\/15,.bg-emerald-500\/20,.bg-emerald-500\/30,.bg-emerald-900\/40,
+                    .bg-emerald-950\/25,.bg-emerald-950\/30,.hover\:bg-emerald-500\/15:hover,.hover\:bg-emerald-500\/20:hover,
+                    .hover\:bg-emerald-500\/30:hover,.hover\:bg-emerald-900\/35:hover,.hover\:bg-emerald-900\/60:hover) {
+  background-color: var(--accent-green-bg) !important;
+}
+body.light-mode :is(.bg-amber-400\/20,.bg-amber-500\/10,.bg-amber-500\/20,.bg-amber-950\/20,.bg-amber-950\/25,
+                    .bg-amber-950\/30,.hover\:bg-amber-900\/35:hover) {
+  background-color: var(--accent-amber-bg) !important;
+}
+body.light-mode :is(.bg-orange-500\/20) { background-color: var(--accent-orange-bg) !important; }
+body.light-mode :is(.bg-rose-400\/10,.bg-rose-500\/10,.bg-rose-500\/15,.bg-rose-500\/20,.bg-rose-500\/30,.bg-rose-900\/40,
+                    .bg-rose-950\/30,.bg-rose-950\/50,.bg-rose-950\/60,.hover\:bg-rose-500\/15:hover,
+                    .hover\:bg-rose-500\/20:hover,.hover\:bg-rose-900\/60:hover,.hover\:bg-rose-900\/70:hover) {
+  background-color: var(--accent-red-bg) !important;
+}
+body.light-mode :is(.bg-indigo-500\/10,.bg-indigo-500\/15,.bg-indigo-500\/20) { background-color: var(--accent-indigo-bg) !important; }
+body.light-mode :is(.bg-fuchsia-500\/10,.bg-fuchsia-500\/20,.hover\:bg-fuchsia-500\/30:hover) { background-color: var(--accent-fuchsia-bg) !important; }
 
-/* --- STAT CARD colored blobs --- */
-body.light-mode .bg-blue-400    { background-color: #2D6A4F !important; }
-body.light-mode .bg-emerald-400 { background-color: #38a169 !important; }
-body.light-mode .bg-amber-400   { background-color: #FFD100 !important; }
-body.light-mode .bg-rose-400    { background-color: #e53e3e !important; }
-body.light-mode .bg-indigo-400  { background-color: #2D6A4F !important; }
+/* ---------- 6. Colores sólidos de acento (puntos, barras, botones) ---------- */
+body.light-mode :is(.bg-cyan-400,.bg-cyan-500,.bg-blue-400)    { background-color: var(--accent-blue-solid) !important; }
+body.light-mode :is(.bg-emerald-400)                           { background-color: #10b981 !important; }
+body.light-mode :is(.bg-emerald-500)                           { background-color: var(--accent-green-solid) !important; }
+body.light-mode :is(.bg-amber-400,.bg-amber-500)               { background-color: var(--accent-amber-solid) !important; }
+body.light-mode :is(.bg-orange-500)                            { background-color: var(--accent-orange-solid) !important; }
+body.light-mode :is(.bg-rose-400)                              { background-color: #ef4444 !important; }
+body.light-mode :is(.bg-rose-500,.bg-rose-600,.bg-red-500)     { background-color: var(--accent-red-solid) !important; }
+body.light-mode :is(.bg-indigo-400)                            { background-color: #6366f1 !important; }
+body.light-mode :is(.bg-indigo-500)                            { background-color: var(--accent-indigo-solid) !important; }
 
-/* --- DROP SHADOWS on icons → green glow → flat --- */
-body.light-mode [class*="drop-shadow-[0_0_8px"] {
-  filter: none !important;
+/* Botones principales con degradado → tinta sólida (estilo referencia) */
+body.light-mode :is(.from-cyan-500,.from-emerald-500,.from-blue-400) {
+  background-image: none !important;
+  background-color: var(--ink) !important;
+  border-color: var(--ink) !important;
+}
+body.light-mode :is(.hover\:from-cyan-400,.hover\:from-emerald-400):hover { background-color: #1e293b !important; }
+
+/* Tarjetas con degradado oscuro → planas */
+body.light-mode :is(.from-blue-900\/40,.from-emerald-900\/40,.from-rose-900\/40,.from-slate-800\/50) {
+  background-image: none !important;
+  background-color: var(--surface) !important;
+  border-color: var(--line) !important;
+}
+body.light-mode .from-blue-900\/40    { box-shadow: inset 3px 0 0 var(--accent-blue) !important; }
+body.light-mode .from-emerald-900\/40 { background-color: var(--accent-green-bg) !important; border-color: var(--accent-green-bd) !important; }
+body.light-mode .from-rose-900\/40    { background-color: var(--accent-red-bg) !important; border-color: var(--accent-red-bd) !important; }
+
+/* Texto blanco sobre superficies de color sólido → se conserva blanco */
+body.light-mode :is(.bg-orange-500,.bg-emerald-500,.bg-cyan-500,.bg-indigo-500,.bg-rose-500,.bg-rose-600,.bg-red-500,
+                    .from-cyan-500,.from-emerald-500,.from-blue-400,.nav-tab-active):is(.text-white,.text-slate-950,.text-slate-200,.text-slate-100,.text-cyan-300,.text-rose-300),
+body.light-mode :is(.bg-orange-500,.bg-emerald-500,.bg-cyan-500,.bg-indigo-500,.bg-rose-500,.bg-rose-600,.bg-red-500,
+                    .from-cyan-500,.from-emerald-500,.from-blue-400,.nav-tab-active) :is(.text-white,.text-slate-950,.text-slate-200,.text-slate-100) {
+  color: #ffffff !important;
+}
+
+/* Fondos difusos de la página → ocultos */
+body.light-mode :is(.bg-cyan-500\/40,.bg-fuchsia-600\/40,.bg-indigo-600\/40) { background-color: transparent !important; }
+
+/* ---------- 7. Bordes ---------- */
+body.light-mode :is(.border-white\/5,.border-white\/10,.border-white\/15,.border-slate-300\/30,.border-slate-500\/30,
+                    .border-slate-600,.border-slate-700)                     { border-color: var(--line) !important; }
+body.light-mode :is(.border-white\/20,.border-white\/40,.border-white\/50,.border-white\/60,.hover\:border-white\/20:hover) { border-color: var(--line-2) !important; }
+body.light-mode :is(.border-cyan-400,.border-cyan-400\/20,.border-cyan-400\/30,.border-cyan-400\/35,.border-cyan-400\/40,
+                    .border-cyan-400\/50,.border-cyan-500\/20,.border-cyan-500\/25,.border-cyan-500\/30,.border-cyan-500\/40,
+                    .border-blue-300,.border-blue-400\/30,.border-blue-400\/50,.border-blue-500\/30) { border-color: var(--accent-blue-bd) !important; }
+body.light-mode :is(.border-emerald-400\/30,.border-emerald-400\/40,.border-emerald-500,.border-emerald-500\/20,
+                    .border-emerald-500\/25,.border-emerald-500\/30,.border-emerald-500\/35,.border-emerald-500\/40,
+                    .border-emerald-500\/50)                                 { border-color: var(--accent-green-bd) !important; }
+body.light-mode :is(.border-amber-500\/30,.border-amber-500\/40)            { border-color: var(--accent-amber-bd) !important; }
+body.light-mode :is(.border-rose-300,.border-rose-400,.border-rose-400\/30,.border-rose-400\/40,.border-rose-400\/50,
+                    .border-rose-500\/25,.border-rose-500\/30,.border-rose-500\/40,.border-rose-500\/60) { border-color: var(--accent-red-bd) !important; }
+body.light-mode :is(.border-indigo-400,.border-indigo-400\/35,.border-indigo-400\/40,.border-indigo-500\/20,
+                    .border-indigo-500\/30,.border-indigo-500\/40)          { border-color: var(--accent-indigo-bd) !important; }
+body.light-mode :is(.hover\:border-cyan-400\/40,.hover\:border-cyan-400\/60,.hover\:border-cyan-400\/70):hover { border-color: var(--accent-blue) !important; }
+body.light-mode :is(.hover\:border-emerald-400\/40,.hover\:border-emerald-400\/60,.hover\:border-emerald-400\/80):hover { border-color: var(--accent-green-solid) !important; }
+body.light-mode :is(.hover\:border-rose-400,.hover\:border-rose-400\/60,.hover\:border-rose-400\/70):hover { border-color: var(--accent-red) !important; }
+body.light-mode :is(.hover\:border-indigo-400\/40,.hover\:border-indigo-400\/80):hover { border-color: var(--accent-indigo) !important; }
+body.light-mode .border-l-cyan-400 { border-left-color: var(--accent-blue) !important; }
+
+/* ---------- 8. Formularios ---------- */
+body.light-mode input[type="date"],
+body.light-mode select       { color: var(--ink) !important; color-scheme: light; background-color: var(--subtle) !important; border-color: var(--line-2) !important; }
+body.light-mode select option { background-color: var(--surface) !important; color: var(--ink) !important; }
+body.light-mode input[type="text"] { background-color: var(--subtle) !important; border-color: var(--line-2) !important; color: var(--ink) !important; }
+body.light-mode ::placeholder { color: var(--faint) !important; }
+body.light-mode input[type="range"] { accent-color: var(--ink); background-color: #cbd5e1 !important; }
+
+/* ---------- 9. Navegación por pestañas (activo = tinta, como el menú de la referencia) ---------- */
+body.light-mode .nav-tab { color: var(--muted) !important; border-color: transparent !important; box-shadow: none !important; }
+body.light-mode .nav-tab:hover { color: var(--ink) !important; background-color: var(--subtle-hover); }
+body.light-mode .nav-tab-active,
+body.light-mode .nav-tab-active:hover {
+  background-color: var(--ink) !important;
+  color: #f8fafc !important;
+  border-color: var(--ink) !important;
+}
+body.light-mode .nav-tab-active.nav-tab-alert,
+body.light-mode .nav-tab-active.nav-tab-alert:hover {
+  background-color: var(--accent-red-solid) !important;
+  border-color: var(--accent-red-solid) !important;
+}
+body.light-mode .nav-tab-active > div { background-color: transparent !important; }
+
+/* ---------- 10. Encabezado y Sidebar Ejecutivo (Verve Retail Layout) ---------- */
+body.light-mode .exec-header {
+  border-top: 3px solid var(--ink) !important;
+}
+
+body.light-mode .exec-sidebar {
+  background-color: #111318 !important;
+  color: #cbd5e1 !important;
+  border-color: #1e232d !important;
+}
+body.light-mode .exec-sidebar .text-white,
+body.light-mode .exec-sidebar .hover\:text-white:hover {
+  color: #ffffff !important;
+}
+body.light-mode .exec-sidebar .text-slate-200,
+body.light-mode .exec-sidebar .hover\:text-slate-200:hover {
+  color: #e2e8f0 !important;
+}
+body.light-mode .exec-sidebar .text-slate-300 {
+  color: #cbd5e1 !important;
+}
+body.light-mode .exec-sidebar .text-slate-400 {
+  color: #94a3b8 !important;
+}
+body.light-mode .exec-sidebar .text-slate-500 {
+  color: #64748b !important;
+}
+body.light-mode .exec-sidebar .text-slate-600 {
+  color: #475569 !important;
+}
+body.light-mode .exec-sidebar .bg-\[\#222630\] {
+  background-color: #222630 !important;
+  color: #ffffff !important;
+}
+body.light-mode .exec-sidebar .bg-\[\#1a1d24\] {
+  background-color: #1a1d24 !important;
+}
+body.light-mode .exec-sidebar .bg-white\/10,
+body.light-mode .exec-sidebar .hover\:bg-white\/10:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+body.light-mode .exec-sidebar .hover\:bg-white\/5:hover {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+body.light-mode .exec-sidebar .border-white\/10 {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+body.light-mode .exec-sidebar .border-white\/90 {
+  border-color: rgba(255, 255, 255, 0.9) !important;
+}
+body.light-mode .exec-sidebar .bg-slate-700 {
+  background-color: #334155 !important;
+}
+body.light-mode .exec-sidebar .bg-slate-600 {
+  background-color: #475569 !important;
 }
 
 /* ============================================================
@@ -340,3 +520,14 @@ body.light-mode [class*="drop-shadow-[0_0_8px"] {
 }
 .animation-delay-2000 { animation-delay: 2s; }
 .animation-delay-4000 { animation-delay: 4s; }
+
+/* GPS Automotor: selector de franja horaria */
+body.light-mode .time-panel {
+  background-color: var(--surface) !important;
+  border-color: var(--line-2) !important;
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.18) !important;
+}
+body.light-mode .time-panel .time-cell:not(.bg-rose-500) { color: #1e293b !important; }
+body.light-mode .time-panel .time-cell:not(.bg-rose-500):hover { background-color: #ffe4e6 !important; color: #be123c !important; }
+body.light-mode .time-panel .time-cell.bg-rose-500 { background-color: #e11d48 !important; color: #fff !important; }
+
